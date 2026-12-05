@@ -28,20 +28,28 @@ class LoanListPage extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.sm),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.sm,
+          ),
           child: Row(
             children: [
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(AppStrings.loanTitle, style: Theme.of(context).textTheme.titleLarge),
+                    Text(
+                      AppStrings.loanTitle,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
                       AppStrings.loanSubtitle,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          ),
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
@@ -66,8 +74,11 @@ class LoanListPage extends ConsumerWidget {
               hasMore: paged.hasMore,
               isLoadingMore: paged.isLoadingMore,
               loadMoreError: paged.loadMoreError,
-              onLoadMore: () => unawaited(ref.read(loanListProvider.notifier).loadMore()),
-              onRetryLoadMore: () => unawaited(ref.read(loanListProvider.notifier).retryLoadMore()),
+              onLoadMore: () =>
+                  unawaited(ref.read(loanListProvider.notifier).loadMore()),
+              onRetryLoadMore: () => unawaited(
+                ref.read(loanListProvider.notifier).retryLoadMore(),
+              ),
               emptyState: const EmptyState(
                 icon: Icons.account_balance_wallet_outlined,
                 title: AppStrings.emptyLoansTitle,

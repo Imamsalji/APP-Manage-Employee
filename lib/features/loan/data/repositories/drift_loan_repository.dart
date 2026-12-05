@@ -21,30 +21,42 @@ class DriftLoanRepository implements LoanRepository {
   }) async {
     try {
       final query = _db.select(_db.loans).join([
-        innerJoin(_db.employees, _db.employees.id.equalsExp(_db.loans.employeeId)),
+        innerJoin(
+          _db.employees,
+          _db.employees.id.equalsExp(_db.loans.employeeId),
+        ),
       ]);
       if (employeeId != null) {
         query.where(_db.loans.employeeId.equals(employeeId));
       }
       query
-        ..orderBy([OrderingTerm.desc(_db.loans.startDate), OrderingTerm.desc(_db.loans.id)])
+        ..orderBy([
+          OrderingTerm.desc(_db.loans.startDate),
+          OrderingTerm.desc(_db.loans.id),
+        ])
         ..limit(limit, offset: offset);
       final rows = await query.get();
       return Success(rows.map(_toEntity).toList());
     } catch (error, stackTrace) {
       Logger.error('Gagal memuat kasbon', error: error, stackTrace: stackTrace);
-      return const Failure(AppException.database('Gagal memuat daftar kasbon.'));
+      return const Failure(
+        AppException.database('Gagal memuat daftar kasbon.'),
+      );
     }
   }
 
   @override
   Future<Result<Loan>> getById(int id) async {
     try {
-      final query = _db.select(_db.loans).join([
-        innerJoin(_db.employees, _db.employees.id.equalsExp(_db.loans.employeeId)),
-      ])
-        ..where(_db.loans.id.equals(id))
-        ..limit(1);
+      final query =
+          _db.select(_db.loans).join([
+              innerJoin(
+                _db.employees,
+                _db.employees.id.equalsExp(_db.loans.employeeId),
+              ),
+            ])
+            ..where(_db.loans.id.equals(id))
+            ..limit(1);
       final row = await query.getSingleOrNull();
       if (row == null) {
         return const Failure(AppException.notFound('Kasbon tidak ditemukan.'));
@@ -63,7 +75,9 @@ class DriftLoanRepository implements LoanRepository {
       return Failure(validation);
     }
     try {
-      final id = await _db.into(_db.loans).insert(
+      final id = await _db
+          .into(_db.loans)
+          .insert(
             database.LoansCompanion.insert(
               employeeId: loan.employeeId,
               principal: loan.principal,
@@ -77,7 +91,11 @@ class DriftLoanRepository implements LoanRepository {
           );
       return Success(id);
     } catch (error, stackTrace) {
-      Logger.error('Gagal menyimpan kasbon', error: error, stackTrace: stackTrace);
+      Logger.error(
+        'Gagal menyimpan kasbon',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return const Failure(AppException.database('Gagal menyimpan kasbon.'));
     }
   }
@@ -85,19 +103,26 @@ class DriftLoanRepository implements LoanRepository {
   @override
   Future<Result<void>> markPaidOff(int id) async {
     try {
-      final affected = await (_db.update(_db.loans)..where((tbl) => tbl.id.equals(id))).write(
-        database.LoansCompanion(
-          remainingBalance: const Value(0),
-          status: const Value(LoanStatus.paidOff),
-          updatedAt: Value(DateTime.now().toUtc().millisecondsSinceEpoch),
-        ),
-      );
+      final affected =
+          await (_db.update(
+            _db.loans,
+          )..where((tbl) => tbl.id.equals(id))).write(
+            database.LoansCompanion(
+              remainingBalance: const Value(0),
+              status: const Value(LoanStatus.paidOff),
+              updatedAt: Value(DateTime.now().toUtc().millisecondsSinceEpoch),
+            ),
+          );
       if (affected == 0) {
         return const Failure(AppException.notFound('Kasbon tidak ditemukan.'));
       }
       return const Success<void>(null);
     } catch (error, stackTrace) {
-      Logger.error('Gagal melunasi kasbon', error: error, stackTrace: stackTrace);
+      Logger.error(
+        'Gagal melunasi kasbon',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return const Failure(AppException.database('Gagal memperbarui kasbon.'));
     }
   }
@@ -107,13 +132,17 @@ class DriftLoanRepository implements LoanRepository {
       return const AppException.validation('Karyawan wajib dipilih.');
     }
     if (loan.principal <= 0) {
-      return const AppException.validation('Jumlah kasbon harus lebih dari nol.');
+      return const AppException.validation(
+        'Jumlah kasbon harus lebih dari nol.',
+      );
     }
     if (loan.tenorMonths <= 0) {
       return const AppException.validation('Tenor harus lebih dari nol.');
     }
     if (loan.installmentAmount <= 0) {
-      return const AppException.validation('Cicilan per bulan harus lebih dari nol.');
+      return const AppException.validation(
+        'Cicilan per bulan harus lebih dari nol.',
+      );
     }
     if (loan.installmentAmount > loan.principal) {
       return const AppException.validation(

@@ -59,20 +59,26 @@ class _LoanDetailBody extends ConsumerWidget {
               icon: const Icon(Icons.arrow_back),
             ),
             Expanded(
-              child: Text(AppStrings.loanDetailTitle,
-                  style: Theme.of(context).textTheme.titleLarge),
+              child: Text(
+                AppStrings.loanDetailTitle,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
             ),
             if (loan.status.name == 'active')
               TextButton(
                 onPressed: () async {
-                  final result = await ref.read(loanListProvider.notifier).markPaidOff(loan.id);
+                  final result = await ref
+                      .read(loanListProvider.notifier)
+                      .markPaidOff(loan.id);
                   if (!context.mounted) return;
                   if (result case Failure(:final error)) {
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(SnackBar(content: Text(userErrorMessage(error))));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(userErrorMessage(error))),
+                    );
                   } else {
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(const SnackBar(content: Text(AppStrings.loanPaidOff)));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text(AppStrings.loanPaidOff)),
+                    );
                   }
                 },
                 child: const Text(AppStrings.markLoanPaidOff),
@@ -85,13 +91,34 @@ class _LoanDetailBody extends ConsumerWidget {
             padding: const EdgeInsets.all(AppSpacing.md),
             child: Column(
               children: [
-                InfoRow(label: AppStrings.loanEmployeeLabel, value: loan.employeeName),
-                InfoRow(label: AppStrings.loanAmountLabel, value: Money.format(loan.principal)),
-                InfoRow(label: AppStrings.loanInstallmentLabel, value: Money.format(loan.installmentAmount)),
-                InfoRow(label: AppStrings.loanTenorLabel, value: '${loan.tenorMonths}'),
-                InfoRow(label: AppStrings.loanStartDateLabel, value: AppDate.format(loan.startDate)),
-                InfoRow(label: AppStrings.loanRemainingLabel, value: Money.format(loan.remainingBalance)),
-                InfoRow(label: AppStrings.loanStatusLabel, value: EnumLabels.loanStatus(loan.status)),
+                InfoRow(
+                  label: AppStrings.loanEmployeeLabel,
+                  value: loan.employeeName,
+                ),
+                InfoRow(
+                  label: AppStrings.loanAmountLabel,
+                  value: Money.format(loan.principal),
+                ),
+                InfoRow(
+                  label: AppStrings.loanInstallmentLabel,
+                  value: Money.format(loan.installmentAmount),
+                ),
+                InfoRow(
+                  label: AppStrings.loanTenorLabel,
+                  value: '${loan.tenorMonths}',
+                ),
+                InfoRow(
+                  label: AppStrings.loanStartDateLabel,
+                  value: AppDate.format(loan.startDate),
+                ),
+                InfoRow(
+                  label: AppStrings.loanRemainingLabel,
+                  value: Money.format(loan.remainingBalance),
+                ),
+                InfoRow(
+                  label: AppStrings.loanStatusLabel,
+                  value: EnumLabels.loanStatus(loan.status),
+                ),
                 if (loan.note.trim().isNotEmpty)
                   InfoRow(label: AppStrings.noteLabel, value: loan.note),
               ],
@@ -99,7 +126,10 @@ class _LoanDetailBody extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
-        Text(AppStrings.loanScheduleTitle, style: Theme.of(context).textTheme.titleMedium),
+        Text(
+          AppStrings.loanScheduleTitle,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
         const SizedBox(height: AppSpacing.sm),
         Card(
           margin: EdgeInsets.zero,
@@ -108,7 +138,9 @@ class _LoanDetailBody extends ConsumerWidget {
               for (final item in schedule)
                 ListTile(
                   dense: true,
-                  title: Text('${AppStrings.installmentNoLabel} ${item.installmentNo}'),
+                  title: Text(
+                    '${AppStrings.installmentNoLabel} ${item.installmentNo}',
+                  ),
                   subtitle: Text(AppDate.format(item.dueDate)),
                   trailing: Column(
                     mainAxisAlignment: MainAxisAlignment.center,

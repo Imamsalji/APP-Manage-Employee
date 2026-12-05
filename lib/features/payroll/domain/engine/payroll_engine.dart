@@ -22,7 +22,10 @@ class PayrollEngine {
 
   PayrollResult calculate(PayrollInput input) {
     // 1. Gaji pokok prorata (basis poin, 10000 = 100%).
-    final proratedBase = Money.percentBp(input.baseSalary, input.prorataFactorBp);
+    final proratedBase = Money.percentBp(
+      input.baseSalary,
+      input.prorataFactorBp,
+    );
 
     // 2. Tunjangan (EARNING).
     var allowances = 0;
@@ -98,7 +101,9 @@ class PayrollEngine {
       otherDeductions: otherDeductions,
       loanDeduction: cappedLoan,
       totalEarnings: safeGross,
-      totalDeductions: totalDeductions > safeGross ? safeGross : totalDeductions,
+      totalDeductions: totalDeductions > safeGross
+          ? safeGross
+          : totalDeductions,
       netSalary: safeNet,
       hasWarning: hasWarning,
       warningMessage: hasWarning

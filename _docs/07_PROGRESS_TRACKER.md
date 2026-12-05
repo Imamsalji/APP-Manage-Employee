@@ -14,8 +14,8 @@
 | 5 | Absensi & lembur | ✅ Selesai | 2026-12-05 | – (belum repo Git) | 0 issue | 63 lulus |
 | 6 | Kasbon | ✅ Selesai | 2026-12-05 | – (belum repo Git) | 0 issue | 70 lulus |
 | 7 | Mesin hitung gaji | ✅ Selesai | 2026-12-05 | – (belum repo Git) | 0 issue | 89 lulus |
-| 8 | Periode & slip | ⬜ Belum | | | | |
-| 9 | Output PDF/Excel/Bank | ⬜ Belum | | | | |
+| 8 | Proses payroll & approval | ✅ Selesai | 2026-12-05 | – (belum repo Git) | 0 issue | 95 lulus |
+| 9 | Slip & ekspor | ⬜ Belum | | | | |
 | 10 | Dashboard & laporan | ⬜ Belum | | | | |
 | 11 | Auth & audit | ⬜ Belum | | | | |
 | 12 | Backup & rilis | ⬜ Belum | | | | |
@@ -23,9 +23,9 @@
 Legenda: ⬜ Belum · 🟨 Berjalan · ✅ Selesai · ❌ Terblokir
 
 ## Fase Aktif
-- **Fase:** 8 — Proses payroll & approval (berikutnya)
-- **Fokus hari ini:** Fase 7 selesai — PayrollEngine + kalkulator Dart murni (tanpa Flutter/Drift) dengan tabel 16 kasus uji.
-- **Terakhir berhenti di:** Fase 7 ✅. Engine siap; lanjut periode payroll/generate/approval di Fase 8.
+- **Fase:** 9 — Slip & ekspor (berikutnya)
+- **Fokus hari ini:** Fase 8 selesai — alur payroll (periode, generate idempoten, approve/pay, audit log, cicilan kasbon) dengan use case tests.
+- **Terakhir berhenti di:** Fase 8 ✅. Generate/approve/pay siap; lanjut slip PDF & ekspor di Fase 9.
 
 ## Keputusan Teknis (Decision Log)
 
@@ -54,6 +54,9 @@ Legenda: ⬜ Belum · 🟨 Berjalan · ✅ Selesai · ❌ Terblokir
 | 2026-12-05 | PayrollEngine/kalkulator fase 7 adalah Dart murni (`domain/engine`) tanpa import Flutter/Drift | Sesuai aturan fase 7 dan memudahkan unit test | Input komponen sudah berupa nilai rupiah final; resolver komponen (fase 4) tetap sumber resolve persen/override |
 | 2026-12-05 | Potongan absensi dihitung dari gaji pokok: `round(baseSalary/workDays) * absentDays` (half-up) | Sesuai rumus A.4 (potongan alpa = hari alpa × gaji pokok/hari kerja) | workDays/absentDays <= 0 aman (hasil 0) |
 | 2026-12-05 | Saat potongan melebihi bruto, cicilan kasbon dibatasi agar net tidak negatif dan `hasWarning=true` | Sesuai BR-07/permintaan kasus negatif | Pesan warning disimpan di hasil engine |
+| 2026-12-05 | Generate payroll idempoten: hapus slip+item+cicilan kasbon periode lalu tulis ulang dalam 1 transaksi DB | Aman dihitung ulang (FR-PAY-03) dan tidak duplikat | Saldo kasbon direcompute dari total loan_installments setelah replace |
+| 2026-12-05 | Cicilan kasbon dibuat sebagai `loan_installments` saat generate (CALCULATED) dan `paidAt` diisi saat approve | Sesuai kebutuhan fase 8 (terkunci saat approved) | Periode approved/paid ditolak oleh guard/use case/repo |
+| 2026-12-05 | Approve/pay menulis `audit_logs` (action approve/pay) | FR-PAY-06 / BR-09 | Actor user id wajib; approve hanya dari CALCULATED, pay hanya dari APPROVED |
 | | Mode pajak default (none/ter/manual)? | Default seed `none` karena tabel TER masih kosong | Aktifkan `ter` hanya setelah data TER diimpor/diverifikasi |
 | | Pembulatan & aturan potongan alpa final | | |
 
@@ -179,6 +182,20 @@ Fase 7
 [x] Tanpa perubahan UI/database
 [x] flutter analyze = 0 issue
 [x] flutter test = hijau (89 test)
+```
+
+```text
+Fase 8
+[x] PayrollRepository + DriftPayrollRepository (periode, slip, detail, replace transaksi)
+[x] GeneratePayrollUseCase: ambil karyawan aktif chunk 200, kumpulkan input, hitung via PayrollEngine (Isolate.run), simpan transaksi
+[x] Generate idempoten: hapus slip/item/cicilan lama periode lalu tulis ulang
+[x] Progress callback + Stream (executeAsStream)
+[x] ApprovePayrollUseCase / MarkPayrollPaidUseCase: transisi status valid, audit log
+[x] PeriodGuard/cek status menolak generate pada approved/paid
+[x] Cicilan kasbon dibuat saat CALCULATED; dikunci (paidAt) saat APPROVED
+[x] Test use case: transisi valid/invalid, idempotensi, rollback saat error tengah, penolakan edit approved/paid
+[x] flutter analyze = 0 issue
+[x] flutter test = hijau (95 test)
 ```
 
 ## Catatan Performa

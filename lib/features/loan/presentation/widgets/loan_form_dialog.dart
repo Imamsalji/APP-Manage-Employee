@@ -21,7 +21,10 @@ class LoanFormDialog extends ConsumerStatefulWidget {
   const LoanFormDialog({super.key});
 
   static Future<void> show(BuildContext context) {
-    return showDialog<void>(context: context, builder: (_) => const LoanFormDialog());
+    return showDialog<void>(
+      context: context,
+      builder: (_) => const LoanFormDialog(),
+    );
   }
 
   @override
@@ -49,9 +52,9 @@ class _LoanFormDialogState extends ConsumerState<LoanFormDialog> {
   Future<void> _save() async {
     final employeeId = _employeeId;
     if (employeeId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(AppStrings.fieldRequired)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text(AppStrings.fieldRequired)));
       return;
     }
     setState(() => _saving = true);

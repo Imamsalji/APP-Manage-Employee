@@ -13,10 +13,14 @@ final loanRepositoryProvider = Provider<LoanRepository>((ref) {
   return DriftLoanRepository(ref.watch(databaseProvider));
 });
 
-final loanSchedulerProvider = Provider<LoanScheduler>((ref) => const LoanScheduler());
+final loanSchedulerProvider = Provider<LoanScheduler>(
+  (ref) => const LoanScheduler(),
+);
 
 final loanListProvider =
-    AsyncNotifierProvider<LoanListNotifier, PagedListState<Loan>>(LoanListNotifier.new);
+    AsyncNotifierProvider<LoanListNotifier, PagedListState<Loan>>(
+      LoanListNotifier.new,
+    );
 
 final loanDetailProvider = FutureProvider.family<Loan, int>((ref, id) async {
   final result = await ref.watch(loanRepositoryProvider).getById(id);
@@ -28,8 +32,13 @@ final loanDetailProvider = FutureProvider.family<Loan, int>((ref, id) async {
 
 class LoanListNotifier extends PagedAsyncNotifier<Loan> {
   @override
-  Future<Result<List<Loan>>> loadPage({required int limit, required int offset}) {
-    return ref.read(loanRepositoryProvider).getPage(limit: limit, offset: offset);
+  Future<Result<List<Loan>>> loadPage({
+    required int limit,
+    required int offset,
+  }) {
+    return ref
+        .read(loanRepositoryProvider)
+        .getPage(limit: limit, offset: offset);
   }
 
   Future<Result<int>> create(Loan loan) async {

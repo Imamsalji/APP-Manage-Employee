@@ -23,7 +23,12 @@ class BpjsCalculator {
 
     for (final config in configs) {
       final isKesehatan = config.code == 'KESEHATAN';
-      final isKetenagakerjaan = const {'JHT', 'JP', 'JKK', 'JKM'}.contains(config.code);
+      final isKetenagakerjaan = const {
+        'JHT',
+        'JP',
+        'JKK',
+        'JKM',
+      }.contains(config.code);
       if (isKesehatan && !includeKesehatan) {
         continue;
       }
@@ -35,7 +40,8 @@ class BpjsCalculator {
         continue;
       }
 
-      final cappedBase = (config.salaryCap > 0 && baseForBpjs > config.salaryCap)
+      final cappedBase =
+          (config.salaryCap > 0 && baseForBpjs > config.salaryCap)
           ? config.salaryCap
           : baseForBpjs;
       employee += Money.percentBp(cappedBase, config.employeeRateBp);
