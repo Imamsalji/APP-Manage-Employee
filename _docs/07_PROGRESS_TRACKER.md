@@ -15,7 +15,7 @@
 | 6 | Kasbon | ✅ Selesai | 2026-12-05 | – (belum repo Git) | 0 issue | 70 lulus |
 | 7 | Mesin hitung gaji | ✅ Selesai | 2026-12-05 | – (belum repo Git) | 0 issue | 89 lulus |
 | 8 | Proses payroll & approval | ✅ Selesai | 2026-12-05 | – (belum repo Git) | 0 issue | 95 lulus |
-| 9 | Slip & ekspor | ⬜ Belum | | | | |
+| 9 | Slip & ekspor | ✅ Selesai | 2026-12-05 | – (belum repo Git) | 0 issue | 98 lulus |
 | 10 | Dashboard & laporan | ⬜ Belum | | | | |
 | 11 | Auth & audit | ⬜ Belum | | | | |
 | 12 | Backup & rilis | ⬜ Belum | | | | |
@@ -23,9 +23,9 @@
 Legenda: ⬜ Belum · 🟨 Berjalan · ✅ Selesai · ❌ Terblokir
 
 ## Fase Aktif
-- **Fase:** 9 — Slip & ekspor (berikutnya)
-- **Fokus hari ini:** Fase 8 selesai — alur payroll (periode, generate idempoten, approve/pay, audit log, cicilan kasbon) dengan use case tests.
-- **Terakhir berhenti di:** Fase 8 ✅. Generate/approve/pay siap; lanjut slip PDF & ekspor di Fase 9.
+- **Fase:** 10 — Dashboard & laporan (berikutnya)
+- **Fokus hari ini:** Fase 9 selesai — PDF slip (preview/cetak/bagikan), ekspor XLSX rekap & CSV bank, generate PDF massal dengan progress.
+- **Terakhir berhenti di:** Fase 9 ✅. Slip/ekspor siap; lanjut dashboard & laporan di Fase 10.
 
 ## Keputusan Teknis (Decision Log)
 
@@ -57,6 +57,8 @@ Legenda: ⬜ Belum · 🟨 Berjalan · ✅ Selesai · ❌ Terblokir
 | 2026-12-05 | Generate payroll idempoten: hapus slip+item+cicilan kasbon periode lalu tulis ulang dalam 1 transaksi DB | Aman dihitung ulang (FR-PAY-03) dan tidak duplikat | Saldo kasbon direcompute dari total loan_installments setelah replace |
 | 2026-12-05 | Cicilan kasbon dibuat sebagai `loan_installments` saat generate (CALCULATED) dan `paidAt` diisi saat approve | Sesuai kebutuhan fase 8 (terkunci saat approved) | Periode approved/paid ditolak oleh guard/use case/repo |
 | 2026-12-05 | Approve/pay menulis `audit_logs` (action approve/pay) | FR-PAY-06 / BR-09 | Actor user id wajib; approve hanya dari CALCULATED, pay hanya dari APPROVED |
+| 2026-12-05 | PDF slip dibuat oleh `PayslipPdfService` (Dart murni, `pdf` package); massal per slip via `Isolate.run` + callback progress | FR-RPT-01/02, kebutuhan fase 9 | Preview/cetak/bagikan via `printing`/`share_plus`; logo file belum di-load (path disimpan saja) |
+| 2026-12-05 | Ekspor rekap `.xlsx` dan CSV bank generik oleh `ExportService` (Dart murni) | FR-RPT-03/04 | CSV kolom: kode_karyawan,nama,bank,no_rekening,nama_rekening,nominal |
 | | Mode pajak default (none/ter/manual)? | Default seed `none` karena tabel TER masih kosong | Aktifkan `ter` hanya setelah data TER diimpor/diverifikasi |
 | | Pembulatan & aturan potongan alpa final | | |
 
@@ -196,6 +198,18 @@ Fase 8
 [x] Test use case: transisi valid/invalid, idempotensi, rollback saat error tengah, penolakan edit approved/paid
 [x] flutter analyze = 0 issue
 [x] flutter test = hijau (95 test)
+```
+
+```text
+Fase 9
+[x] PayslipPdfService: layout slip (logo/data perusahaan, identitas karyawan, tabel pendapatan & potongan, gaji bersih, footer)
+[x] Preview/cetak (printing) + bagikan (share_plus) lewat PayslipPreviewPage
+[x] ExportService: rekap periode .xlsx + CSV bank generik (kode, nama, bank, no rekening, nama rekening, nominal)
+[x] Generate PDF massal per slip di isolate (Isolate.run) dengan callback progress
+[x] UI minimal payroll: daftar periode, generate/approve/bayar, ekspor XLSX/CSV/PDF massal, detail periode + buka slip
+[x] Test unit: ExportService jumlah baris CSV sesuai, total sama dengan periode, XLSX valid
+[x] flutter analyze = 0 issue
+[x] flutter test = hijau (98 test)
 ```
 
 ## Catatan Performa

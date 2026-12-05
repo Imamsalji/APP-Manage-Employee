@@ -1,4 +1,5 @@
 import '../../../../core/errors/result.dart';
+import '../entities/export_models.dart';
 import '../entities/payroll_period.dart';
 import '../entities/payslip.dart';
 import '../entities/payslip_item.dart';
@@ -32,11 +33,15 @@ abstract interface class PayrollRepository {
 
   Future<Result<PayrollPeriod>> getPeriodById(int id);
 
+  Future<Result<List<PayrollPeriod>>> listPeriods();
+
   Future<Result<int>> createPeriod(PayrollPeriod period);
 
   Future<Result<List<Payslip>>> getSlipsByPeriod(int periodId);
 
   Future<Result<PayslipDetail>> getSlipDetail(int payslipId);
+
+  Future<Result<List<PayrollExportRow>>> getExportRows(int periodId);
 
   /// Mengganti slip periode (idempoten) dalam satu transaksi DB.
   Future<Result<void>> replacePeriodSlips({

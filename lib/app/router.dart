@@ -7,6 +7,8 @@ import '../features/employee/presentation/employee_form_page.dart';
 import '../features/employee/presentation/employee_list_page.dart';
 import '../features/attendance/presentation/employee_attendance_page.dart';
 import '../features/payroll/presentation/payroll_page.dart';
+import '../features/payroll/presentation/payroll_period_page.dart';
+import '../features/payroll/presentation/payslip_preview_page.dart';
 import '../features/report/presentation/report_page.dart';
 import '../features/settings/presentation/organization_page.dart';
 import '../features/component/presentation/component_list_page.dart';
@@ -27,6 +29,8 @@ abstract final class AppRoutes {
   static String employeeAttendance(int id) => '/employees/$id/attendance';
 
   static const String payroll = '/payroll';
+  static String payrollPeriod(int id) => '/payroll/periods/$id';
+  static String payslipPreview(int id, String periodLabel) => '/payroll/slips/$id?period=${Uri.encodeComponent(periodLabel)}';
   static const String reports = '/reports';
   static const String settings = '/settings';
   static const String organization = '/settings/organization';
@@ -96,6 +100,21 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.payroll,
                 builder: (context, state) => const PayrollPage(),
+                routes: [
+                  GoRoute(
+                    path: 'periods/:id',
+                    builder: (context, state) => PayrollPeriodPage(
+                      periodId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'slips/:id',
+                    builder: (context, state) => PayslipPreviewPage(
+                      payslipId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+                      periodLabel: state.uri.queryParameters['period'] ?? '',
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

@@ -5,6 +5,7 @@ import '../../../../core/database/app_database.dart' as database;
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/errors/result.dart';
 import '../../../../core/utils/logger.dart';
+import '../../domain/entities/export_models.dart';
 import '../../domain/entities/payroll_period.dart';
 import '../../domain/entities/payslip.dart';
 import '../../domain/entities/payslip_item.dart';
@@ -70,6 +71,22 @@ class DriftPayrollRepository
       return const Failure(
         AppException.database('Gagal memuat periode payroll.'),
       );
+    }
+  }
+
+  @override
+  Future<Result<List<PayrollPeriod>>> listPeriods() async {
+    try {
+      final rows = await (_db.select(_db.payrollPeriods)
+            ..orderBy([
+              (t) => OrderingTerm.desc(t.year),
+              (t) => OrderingTerm.desc(t.month),
+            ]))
+          .get();
+      return Success(rows.map(_toPeriod).toList());
+    } catch (error, stackTrace) {
+      Logger.error('Gagal memuat daftar periode', error: error, stackTrace: stackTrace);
+      return const Failure(AppException.database('Gagal memuat daftar periode payroll.'));
     }
   }
 
@@ -163,6 +180,37 @@ class DriftPayrollRepository
       return const Failure(
         AppException.database('Gagal memuat detail slip gaji.'),
       );
+    }
+  }
+
+  @override
+  Future<Result<List<PayrollExportRow>>> getExportRows(int periodId) async {
+    try {
+      final query = _db.select(_db.payslips).join([
+        innerJoin(_db.employees, _db.employees.id.equalsExp(_db.payslips.employeeId)),
+      ])
+        ..where(_db.payslips.periodId.equals(periodId))
+        ..orderBy([OrderingTerm.asc(_db.payslips.employeeNameSnapshot)]);
+      final rows = await query.get();
+      return Success(rows.map((row) {
+        final slip = row.readTable(_db.payslips);
+        final emp = row.readTable(_db.employees);
+        return PayrollExportRow(
+          employeeCode: slip.employeeCodeSnapshot,
+          employeeName: slip.employeeNameSnapshot,
+          department: slip.departmentSnapshot,
+          position: slip.positionSnapshot,
+          bankName: emp.bankName,
+          bankAccountNo: emp.bankAccountNo,
+          bankAccountName: emp.bankAccountName,
+          grossIncome: slip.grossIncome,
+          totalDeductions: slip.totalDeductions,
+          netPay: slip.netPay,
+        );
+      }).toList());
+    } catch (error, stackTrace) {
+      Logger.error('Gagal memuat data ekspor', error: error, stackTrace: stackTrace);
+      return const Failure(AppException.database('Gagal memuat data ekspor payroll.'));
     }
   }
 
