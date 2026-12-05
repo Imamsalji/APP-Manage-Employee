@@ -16,16 +16,16 @@
 | 7 | Mesin hitung gaji | ✅ Selesai | 2026-12-05 | – (belum repo Git) | 0 issue | 89 lulus |
 | 8 | Proses payroll & approval | ✅ Selesai | 2026-12-05 | – (belum repo Git) | 0 issue | 95 lulus |
 | 9 | Slip & ekspor | ✅ Selesai | 2026-12-05 | – (belum repo Git) | 0 issue | 98 lulus |
-| 10 | Dashboard & laporan | ⬜ Belum | | | | |
+| 10 | Dashboard & laporan | ✅ Selesai | 2026-12-05 | – (belum repo Git) | 0 issue | 101 lulus |
 | 11 | Auth & audit | ⬜ Belum | | | | |
 | 12 | Backup & rilis | ⬜ Belum | | | | |
 
 Legenda: ⬜ Belum · 🟨 Berjalan · ✅ Selesai · ❌ Terblokir
 
 ## Fase Aktif
-- **Fase:** 10 — Dashboard & laporan (berikutnya)
-- **Fokus hari ini:** Fase 9 selesai — PDF slip (preview/cetak/bagikan), ekspor XLSX rekap & CSV bank, generate PDF massal dengan progress.
-- **Terakhir berhenti di:** Fase 9 ✅. Slip/ekspor siap; lanjut dashboard & laporan di Fase 10.
+- **Fase:** 11 — Auth & audit (berikutnya)
+- **Fokus hari ini:** Fase 10 selesai — dashboard agregasi (karyawan aktif, total gaji periode terbaru, tren 6 bulan) dan laporan (departemen/BPJS-PPh21/biaya perusahaan) + ekspor Excel.
+- **Terakhir berhenti di:** Fase 10 ✅. Dashboard/laporan siap; lanjut auth & audit di Fase 11.
 
 ## Keputusan Teknis (Decision Log)
 
@@ -59,6 +59,7 @@ Legenda: ⬜ Belum · 🟨 Berjalan · ✅ Selesai · ❌ Terblokir
 | 2026-12-05 | Approve/pay menulis `audit_logs` (action approve/pay) | FR-PAY-06 / BR-09 | Actor user id wajib; approve hanya dari CALCULATED, pay hanya dari APPROVED |
 | 2026-12-05 | PDF slip dibuat oleh `PayslipPdfService` (Dart murni, `pdf` package); massal per slip via `Isolate.run` + callback progress | FR-RPT-01/02, kebutuhan fase 9 | Preview/cetak/bagikan via `printing`/`share_plus`; logo file belum di-load (path disimpan saja) |
 | 2026-12-05 | Ekspor rekap `.xlsx` dan CSV bank generik oleh `ExportService` (Dart murni) | FR-RPT-03/04 | CSV kolom: kode_karyawan,nama,bank,no_rekening,nama_rekening,nominal |
+| 2026-12-05 | Dashboard/laporan memakai query agregasi Drift `customSelect` (COUNT/SUM/GROUP BY), bukan memuat seluruh slip ke memori | FR-RPT-01/02/03/04, kebutuhan fase 10 | Tren 6 periode terakhir dari agregasi payroll_periods+payslips |
 | | Mode pajak default (none/ter/manual)? | Default seed `none` karena tabel TER masih kosong | Aktifkan `ter` hanya setelah data TER diimpor/diverifikasi |
 | | Pembulatan & aturan potongan alpa final | | |
 
@@ -210,6 +211,18 @@ Fase 9
 [x] Test unit: ExportService jumlah baris CSV sesuai, total sama dengan periode, XLSX valid
 [x] flutter analyze = 0 issue
 [x] flutter test = hijau (98 test)
+```
+
+```text
+Fase 10
+[x] DashboardRepository (Drift): count karyawan aktif, total net periode terbaru, tren 6 periode (SUM/GROUP BY)
+[x] DashboardPage (S-02): kartu statistik + tren 6 bulan
+[x] ReportRepository (Drift): laporan per departemen, BPJS+PPh21 per periode, biaya perusahaan (SUM/GROUP BY)
+[x] ReportPage (S-14): pilih jenis/rentang, tabel, ekspor Excel
+[x] ReportExportService: ekspor laporan ke .xlsx
+[x] Test repository laporan dengan seed data sedang (total diketahui)
+[x] flutter analyze = 0 issue
+[x] flutter test = hijau (101 test)
 ```
 
 ## Catatan Performa
