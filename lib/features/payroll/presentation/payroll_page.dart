@@ -14,6 +14,8 @@ import '../../../core/utils/error_message.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_state.dart';
 import '../../../core/widgets/loading_skeleton.dart';
+import '../../auth/domain/entities/auth_session.dart';
+import '../../auth/presentation/providers/auth_providers.dart';
 import '../../company/presentation/providers/company_provider.dart';
 import '../domain/entities/payroll_period.dart';
 import '../domain/services/payslip_pdf_service.dart';
@@ -116,8 +118,10 @@ class _PayrollPageState extends ConsumerState<PayrollPage> {
   }
 
   Future<void> _generate(PayrollPeriod period) async {
+    final AuthSession? session = ref.read(currentSessionProvider);
+    if (session == null) return;
     setState(() => _busy = true);
-    final result = await ref.read(generatePayrollUseCaseProvider).execute(periodId: period.id);
+    final result = await ref.read(generatePayrollUseCaseProvider).execute(periodId: period.id, actorRole: session.role);
     if (!mounted) return;
     setState(() => _busy = false);
     switch (result) {
@@ -130,8 +134,10 @@ class _PayrollPageState extends ConsumerState<PayrollPage> {
   }
 
   Future<void> _approve(PayrollPeriod period) async {
+    final AuthSession? session = ref.read(currentSessionProvider);
+    if (session == null) return;
     setState(() => _busy = true);
-    final result = await ref.read(approvePayrollUseCaseProvider).execute(periodId: period.id, actorUserId: 1, reason: 'Approve dari UI');
+    final result = await ref.read(approvePayrollUseCaseProvider).execute(periodId: period.id, actorUserId: session.userId, actorRole: session.role, reason: 'Approve dari UI');
     if (!mounted) return;
     setState(() => _busy = false);
     switch (result) {
@@ -144,8 +150,10 @@ class _PayrollPageState extends ConsumerState<PayrollPage> {
   }
 
   Future<void> _markPaid(PayrollPeriod period) async {
+    final AuthSession? session = ref.read(currentSessionProvider);
+    if (session == null) return;
     setState(() => _busy = true);
-    final result = await ref.read(markPayrollPaidUseCaseProvider).execute(periodId: period.id, actorUserId: 1);
+    final result = await ref.read(markPayrollPaidUseCaseProvider).execute(periodId: period.id, actorUserId: session.userId, actorRole: session.role);
     if (!mounted) return;
     setState(() => _busy = false);
     switch (result) {

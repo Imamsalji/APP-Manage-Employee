@@ -3,8 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gaji_ku/app/app.dart';
 import 'package:gaji_ku/core/constants/app_strings.dart';
+import 'package:gaji_ku/core/constants/enums.dart';
 import 'package:gaji_ku/core/database/app_database.dart';
 import 'package:gaji_ku/core/providers/database_provider.dart';
+import 'package:gaji_ku/features/auth/domain/entities/auth_session.dart';
+import 'package:gaji_ku/features/auth/presentation/providers/auth_providers.dart';
 
 void main() {
   testWidgets('lima tab navigasi dapat berpindah', (tester) async {
@@ -13,7 +16,11 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [databaseProvider.overrideWithValue(database)],
+        overrides: [
+          databaseProvider.overrideWithValue(database),
+          hasAdminProvider.overrideWith((ref) async => true),
+          currentSessionProvider.overrideWith(() => _Session()),
+        ],
         child: const GajiKuApp(),
       ),
     );
@@ -35,4 +42,9 @@ void main() {
       expect(find.text(tab.title), findsWidgets);
     }
   });
+}
+
+class _Session extends SessionNotifier {
+  @override
+  AuthSession? build() => const AuthSession(userId: 1, username: 'admin', fullName: 'Admin', role: UserRole.admin);
 }

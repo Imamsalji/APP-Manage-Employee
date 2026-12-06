@@ -1,6 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/auth/presentation/audit_log_page.dart';
+import '../features/auth/presentation/login_page.dart';
+import '../features/auth/presentation/providers/auth_providers.dart';
+import '../features/auth/presentation/setup_admin_page.dart';
+import '../features/auth/presentation/user_management_page.dart';
 import '../features/dashboard/presentation/dashboard_page.dart';
 import '../features/employee/presentation/employee_detail_page.dart';
 import '../features/employee/presentation/employee_form_page.dart';
@@ -19,6 +24,8 @@ import 'shell/app_shell.dart';
 
 abstract final class AppRoutes {
   static const String home = '/';
+  static const String login = '/login';
+  static const String setup = '/setup';
   static const String employees = '/employees';
   static const String employeeNew = '/employees/new';
 
@@ -30,19 +37,47 @@ abstract final class AppRoutes {
 
   static const String payroll = '/payroll';
   static String payrollPeriod(int id) => '/payroll/periods/$id';
-  static String payslipPreview(int id, String periodLabel) => '/payroll/slips/$id?period=${Uri.encodeComponent(periodLabel)}';
+  static String payslipPreview(int id, String periodLabel) =>
+      '/payroll/slips/$id?period=${Uri.encodeComponent(periodLabel)}';
   static const String reports = '/reports';
   static const String settings = '/settings';
   static const String organization = '/settings/organization';
   static const String components = '/settings/components';
   static const String loans = '/settings/loans';
   static String loanDetail(int id) => '/settings/loans/$id';
+  static const String users = '/settings/users';
+  static const String auditLogs = '/settings/audit-logs';
 }
 
 final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
+  final session = ref.watch(currentSessionProvider);
+  final hasAdminAsync = ref.watch(hasAdminProvider);
+
   return GoRouter(
     initialLocation: AppRoutes.home,
+    redirect: (context, state) {
+      final hasAdmin = hasAdminAsync.asData?.value;
+      final loc = state.matchedLocation;
+      if (hasAdmin == false) {
+        return loc == AppRoutes.setup ? null : AppRoutes.setup;
+      }
+      if (hasAdmin == true && session == null) {
+        return loc == AppRoutes.login ? null : AppRoutes.login;
+      }
+      if (session != null && (loc == AppRoutes.login || loc == AppRoutes.setup)) {
+        return AppRoutes.home;
+      }
+      // Guard admin-only routes
+      if (session != null) {
+        final isAdmin = session.role.name == 'admin';
+        final adminOnly = loc == AppRoutes.users || loc == AppRoutes.auditLogs;
+        if (adminOnly && !isAdmin) return AppRoutes.settings;
+      }
+      return null;
+    },
     routes: [
+      GoRoute(path: AppRoutes.login, builder: (context, state) => const LoginPage()),
+      GoRoute(path: AppRoutes.setup, builder: (context, state) => const SetupAdminPage()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return AppShell(navigationShell: navigationShell);
@@ -151,6 +186,14 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
                         ),
                       ),
                     ],
+                  ),
+                  GoRoute(
+                    path: 'users',
+                    builder: (context, state) => const UserManagementPage(),
+                  ),
+                  GoRoute(
+                    path: 'audit-logs',
+                    builder: (context, state) => const AuditLogPage(),
                   ),
                 ],
               ),

@@ -7,6 +7,8 @@ import '../../../app/theme/spacing.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/utils/error_message.dart';
 import '../../../core/widgets/error_state.dart';
+import '../../auth/domain/entities/auth_session.dart';
+import '../../auth/presentation/providers/auth_providers.dart';
 import '../../company/presentation/providers/company_provider.dart';
 import '../../company/presentation/widgets/company_profile_form.dart';
 
@@ -18,9 +20,25 @@ class SettingsPage extends ConsumerWidget {
     final theme = Theme.of(context);
     final company = ref.watch(companyProvider);
 
+    final AuthSession? session = ref.watch(currentSessionProvider);
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
+        if (session != null)
+          Card(
+            margin: const EdgeInsets.only(bottom: AppSpacing.md),
+            child: ListTile(
+              leading: const Icon(Icons.person_outline),
+              title: Text(session.fullName),
+              subtitle: Text('${session.username} · ${session.role.name}'),
+              trailing: TextButton(
+                onPressed: () {
+                  ref.read(currentSessionProvider.notifier).setSession(null);
+                },
+                child: const Text('Keluar'),
+              ),
+            ),
+          ),
         company.when(
           data: (value) => CompanyProfileForm(company: value),
           loading: () => const Card(
@@ -74,6 +92,22 @@ class SettingsPage extends ConsumerWidget {
                 subtitle: const Text(AppStrings.loanSubtitle),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push(AppRoutes.loans),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.group_outlined),
+                title: const Text('Manajemen Pengguna'),
+                subtitle: const Text('Kelola akun dan peran pengguna'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(AppRoutes.users),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.history_outlined),
+                title: const Text('Audit Log'),
+                subtitle: const Text('Jejak perubahan dan aksi penting'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(AppRoutes.auditLogs),
               ),
             ],
           ),

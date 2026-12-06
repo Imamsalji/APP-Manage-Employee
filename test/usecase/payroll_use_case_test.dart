@@ -151,6 +151,7 @@ void main() {
     final progress = <int>[];
     final result = await generate.execute(
       periodId: periodId,
+      actorRole: UserRole.admin,
       onProgress: (p) => progress.add(p.processed),
     );
     expect(result, isA<Success<void>>());
@@ -186,12 +187,12 @@ void main() {
         ),
       );
 
-      expect(await generate.execute(periodId: periodId), isA<Success<void>>());
+      expect(await generate.execute(periodId: periodId, actorRole: UserRole.admin), isA<Success<void>>());
       final firstSlips = await db.select(db.payslips).get();
       final firstInstallments = await db.select(db.loanInstallments).get();
       final firstLoan = (await db.select(db.loans).get()).single;
 
-      expect(await generate.execute(periodId: periodId), isA<Success<void>>());
+      expect(await generate.execute(periodId: periodId, actorRole: UserRole.admin), isA<Success<void>>());
       final secondSlips = await db.select(db.payslips).get();
       final secondInstallments = await db.select(db.loanInstallments).get();
       final secondLoan = (await db.select(db.loans).get()).single;
@@ -211,6 +212,7 @@ void main() {
     final badApprove = await approve.execute(
       periodId: periodId,
       actorUserId: actorId,
+      actorRole: UserRole.admin,
     );
     expect(badApprove, isA<Failure<void>>());
     expect(
@@ -218,11 +220,12 @@ void main() {
       AppExceptionType.validation,
     );
 
-    await generate.execute(periodId: periodId);
+    await generate.execute(periodId: periodId, actorRole: UserRole.admin);
 
     final badPay = await markPaid.execute(
       periodId: periodId,
       actorUserId: actorId,
+      actorRole: UserRole.admin,
     );
     expect(badPay, isA<Failure<void>>());
     expect((badPay as Failure<void>).error.type, AppExceptionType.validation);
@@ -230,6 +233,7 @@ void main() {
     final okApprove = await approve.execute(
       periodId: periodId,
       actorUserId: actorId,
+      actorRole: UserRole.admin,
       reason: 'ok',
     );
     expect(okApprove, isA<Success<void>>());
@@ -237,18 +241,21 @@ void main() {
     final approveAgain = await approve.execute(
       periodId: periodId,
       actorUserId: actorId,
+      actorRole: UserRole.admin,
     );
     expect(approveAgain, isA<Failure<void>>());
 
     final okPay = await markPaid.execute(
       periodId: periodId,
       actorUserId: actorId,
+      actorRole: UserRole.admin,
     );
     expect(okPay, isA<Success<void>>());
 
     final payAgain = await markPaid.execute(
       periodId: periodId,
       actorUserId: actorId,
+      actorRole: UserRole.admin,
     );
     expect(payAgain, isA<Failure<void>>());
   });
@@ -256,15 +263,15 @@ void main() {
   test('generate ditolak saat approved/paid', () async {
     final periodId = await createPeriod();
     await seedEmployee();
-    await generate.execute(periodId: periodId);
-    await approve.execute(periodId: periodId, actorUserId: actorId);
+    await generate.execute(periodId: periodId, actorRole: UserRole.admin);
+    await approve.execute(periodId: periodId, actorUserId: actorId, actorRole: UserRole.admin);
 
-    final result = await generate.execute(periodId: periodId);
+    final result = await generate.execute(periodId: periodId, actorRole: UserRole.admin);
     expect(result, isA<Failure<void>>());
     expect((result as Failure<void>).error.type, AppExceptionType.locked);
 
-    await markPaid.execute(periodId: periodId, actorUserId: actorId);
-    final resultPaid = await generate.execute(periodId: periodId);
+    await markPaid.execute(periodId: periodId, actorUserId: actorId, actorRole: UserRole.admin);
+    final resultPaid = await generate.execute(periodId: periodId, actorRole: UserRole.admin);
     expect((resultPaid as Failure<void>).error.type, AppExceptionType.locked);
   });
 
@@ -281,7 +288,7 @@ void main() {
         remainingBalance: 1000000,
       ),
     );
-    await generate.execute(periodId: periodId);
+    await generate.execute(periodId: periodId, actorRole: UserRole.admin);
 
     final before = (await db.select(db.loanInstallments).get()).single;
     expect(before.paidAt, isNull);
@@ -289,6 +296,7 @@ void main() {
     await approve.execute(
       periodId: periodId,
       actorUserId: actorId,
+      actorRole: UserRole.admin,
       reason: 'Approve bulan Mei',
     );
 
@@ -308,7 +316,7 @@ void main() {
   test('rollback saat error di tengah: slip lama tetap ada', () async {
     final empId = await seedEmployee();
     final periodId = await createPeriod();
-    await generate.execute(periodId: periodId);
+    await generate.execute(periodId: periodId, actorRole: UserRole.admin);
 
     final beforeSlips = await db.select(db.payslips).get();
     final beforeInstallments = await db.select(db.loanInstallments).get();

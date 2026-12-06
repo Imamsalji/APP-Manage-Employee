@@ -6,6 +6,9 @@ import 'package:gaji_ku/app/app.dart';
 import 'package:gaji_ku/core/constants/app_strings.dart';
 import 'package:gaji_ku/core/database/app_database.dart';
 import 'package:gaji_ku/core/providers/database_provider.dart';
+import 'package:gaji_ku/core/constants/enums.dart';
+import 'package:gaji_ku/features/auth/domain/entities/auth_session.dart';
+import 'package:gaji_ku/features/auth/presentation/providers/auth_providers.dart';
 
 void main() {
   testWidgets('departemen dapat ditambahkan dari layar organisasi', (
@@ -16,7 +19,11 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [databaseProvider.overrideWithValue(database)],
+        overrides: [
+          databaseProvider.overrideWithValue(database),
+          hasAdminProvider.overrideWith((ref) async => true),
+          currentSessionProvider.overrideWith(() => _Session()),
+        ],
         child: const GajiKuApp(),
       ),
     );
@@ -60,7 +67,11 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [databaseProvider.overrideWithValue(database)],
+        overrides: [
+          databaseProvider.overrideWithValue(database),
+          hasAdminProvider.overrideWith((ref) async => true),
+          currentSessionProvider.overrideWith(() => _Session()),
+        ],
         child: const GajiKuApp(),
       ),
     );
@@ -72,11 +83,18 @@ void main() {
     await tester.enterText(find.byType(TextFormField).first, 'PT Contoh');
     final saveButton = find.text(AppStrings.saveProfile);
     await tester.ensureVisible(saveButton);
-    await tester.tap(saveButton);
+    await tester.pumpAndSettle();
+    await tester.tap(saveButton, warnIfMissed: false);
     await tester.pumpAndSettle();
 
     final rows = await database.select(database.companies).get();
     expect(rows, hasLength(1));
     expect(rows.single.name, 'PT Contoh');
   });
+}
+
+
+class _Session extends SessionNotifier {
+  @override
+  AuthSession? build() => const AuthSession(userId: 1, username: 'admin', fullName: 'Admin', role: UserRole.admin);
 }

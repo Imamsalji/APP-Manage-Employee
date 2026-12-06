@@ -17,15 +17,15 @@
 | 8 | Proses payroll & approval | ✅ Selesai | 2026-12-05 | – (belum repo Git) | 0 issue | 95 lulus |
 | 9 | Slip & ekspor | ✅ Selesai | 2026-12-05 | – (belum repo Git) | 0 issue | 98 lulus |
 | 10 | Dashboard & laporan | ✅ Selesai | 2026-12-05 | – (belum repo Git) | 0 issue | 101 lulus |
-| 11 | Auth & audit | ⬜ Belum | | | | |
+| 11 | Auth & audit | ✅ Selesai | 2026-12-06 | – (belum repo Git) | 0 issue | 115 lulus |
 | 12 | Backup & rilis | ⬜ Belum | | | | |
 
 Legenda: ⬜ Belum · 🟨 Berjalan · ✅ Selesai · ❌ Terblokir
 
 ## Fase Aktif
-- **Fase:** 11 — Auth & audit (berikutnya)
-- **Fokus hari ini:** Fase 10 selesai — dashboard agregasi (karyawan aktif, total gaji periode terbaru, tren 6 bulan) dan laporan (departemen/BPJS-PPh21/biaya perusahaan) + ekspor Excel.
-- **Terakhir berhenti di:** Fase 10 ✅. Dashboard/laporan siap; lanjut auth & audit di Fase 11.
+- **Fase:** 12 — Backup & rilis (berikutnya)
+- **Fokus hari ini:** Fase 11 selesai — auth lokal (salt+hash), role/PermissionGuard, guard router + use case sensitif, setup admin awal, manajemen pengguna, audit log.
+- **Terakhir berhenti di:** Fase 11 ✅. Auth/audit siap; lanjut backup & rilis di Fase 12.
 
 ## Keputusan Teknis (Decision Log)
 
@@ -60,6 +60,8 @@ Legenda: ⬜ Belum · 🟨 Berjalan · ✅ Selesai · ❌ Terblokir
 | 2026-12-05 | PDF slip dibuat oleh `PayslipPdfService` (Dart murni, `pdf` package); massal per slip via `Isolate.run` + callback progress | FR-RPT-01/02, kebutuhan fase 9 | Preview/cetak/bagikan via `printing`/`share_plus`; logo file belum di-load (path disimpan saja) |
 | 2026-12-05 | Ekspor rekap `.xlsx` dan CSV bank generik oleh `ExportService` (Dart murni) | FR-RPT-03/04 | CSV kolom: kode_karyawan,nama,bank,no_rekening,nama_rekening,nominal |
 | 2026-12-05 | Dashboard/laporan memakai query agregasi Drift `customSelect` (COUNT/SUM/GROUP BY), bukan memuat seluruh slip ke memori | FR-RPT-01/02/03/04, kebutuhan fase 10 | Tren 6 periode terakhir dari agregasi payroll_periods+payslips |
+| 2026-12-06 | Auth lokal: password/PIN disimpan sebagai SHA-256(salt:password) + salt acak (base64Url) | FR-AUTH-01, tanpa plaintext | Login update `lastLoginAt`; session disimpan di memory (`NotifierProvider`) |
+| 2026-12-06 | PermissionGuard (matriks PRD §7) diterapkan di router (redirect admin-only) dan use case sensitif (generate/approve/pay, kelola pengguna) | Keamanan bukan hanya sembunyi tombol | Guard UI juga diterapkan pada aksi payroll; role actor diambil dari session |
 | | Mode pajak default (none/ter/manual)? | Default seed `none` karena tabel TER masih kosong | Aktifkan `ter` hanya setelah data TER diimpor/diverifikasi |
 | | Pembulatan & aturan potongan alpa final | | |
 
@@ -223,6 +225,21 @@ Fase 10
 [x] Test repository laporan dengan seed data sedang (total diketahui)
 [x] flutter analyze = 0 issue
 [x] flutter test = hijau (101 test)
+```
+
+```text
+Fase 11
+[x] PasswordHasher (salt + SHA-256) + verify
+[x] PermissionGuard sesuai matriks PRD §7
+[x] AuthRepository/DriftAuthRepository + AuditRepository/DriftAuditRepository
+[x] Use case: setup admin pertama, login, create/reset/set-active/list user (guard admin)
+[x] Guard use case sensitif: generate/approve/pay butuh actorRole + PermissionGuard
+[x] Guard router go_router: redirect ke /setup jika belum ada admin, ke /login jika belum login, admin-only untuk /settings/users & /settings/audit-logs
+[x] Layar: setup admin awal, login, manajemen pengguna, audit log
+[x] UI payroll memakai session (actorUserId/actorRole), settings menampilkan session + logout
+[x] Test: permission guard matrix per role, password hasher, auth use case (setup/login/forbidden), payroll use case updated actorRole
+[x] flutter analyze = 0 issue
+[x] flutter test = hijau (115 test)
 ```
 
 ## Catatan Performa

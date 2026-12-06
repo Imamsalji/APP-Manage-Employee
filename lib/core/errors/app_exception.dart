@@ -3,6 +3,7 @@ enum AppExceptionType {
   notFound,
   locked,
   unauthorized,
+  forbidden,
   database,
   unexpected,
 }
@@ -28,6 +29,10 @@ final class AppException implements Exception {
 
   const AppException.unauthorized(this.message)
     : type = AppExceptionType.unauthorized,
+      cause = null;
+
+  const AppException.forbidden(this.message)
+    : type = AppExceptionType.forbidden,
       cause = null;
 
   const AppException.database(this.message)

@@ -10,6 +10,7 @@ import '../../../../core/errors/result.dart';
 import '../../../../core/utils/logger.dart';
 import '../../../../core/utils/money.dart';
 import '../guards/period_guard.dart';
+import '../../../auth/domain/services/permission_guard.dart';
 import '../../../component/data/repositories/drift_employee_component_repository.dart';
 import '../../../component/data/repositories/drift_salary_component_repository.dart';
 import '../../../component/domain/entities/employee_component_assignment.dart';
@@ -35,19 +36,21 @@ typedef PayrollProgressCallback = void Function(PayrollProgress progress);
 
 /// Generate payroll untuk satu periode (FR-PAY-02/03).
 class GeneratePayrollUseCase {
-  GeneratePayrollUseCase(this._db, this._repository, {PeriodGuard? guard})
-      : _guard = guard ?? const PeriodGuard();
+  GeneratePayrollUseCase(this._db, this._repository, {PeriodGuard? periodGuard, PermissionGuard? permissionGuard})
+      : _periodGuard = periodGuard ?? const PeriodGuard(),
+        _permissionGuard = permissionGuard ?? const PermissionGuard();
 
   final database.AppDatabase _db;
   final PayrollRepository _repository;
-  final PeriodGuard _guard;
+  final PeriodGuard _periodGuard;
+  final PermissionGuard _permissionGuard;
 
   /// Emit progress sebagai Stream (FR-PAY-02).
-  Stream<PayrollProgress> executeAsStream({required int periodId}) {
+  Stream<PayrollProgress> executeAsStream({required int periodId, required UserRole actorRole}) {
     late final StreamController<PayrollProgress> controller;
     controller = StreamController<PayrollProgress>(
       onListen: () async {
-        await execute(periodId: periodId, onProgress: controller.add);
+        await execute(periodId: periodId, actorRole: actorRole, onProgress: controller.add);
         await controller.close();
       },
     );
@@ -56,8 +59,12 @@ class GeneratePayrollUseCase {
 
   Future<Result<void>> execute({
     required int periodId,
+    required UserRole actorRole,
     PayrollProgressCallback? onProgress,
   }) async {
+    if (!_permissionGuard.can(actorRole, AppAction.generatePayroll)) {
+      return Failure(AppException.forbidden(_permissionGuard.denyMessage(AppAction.generatePayroll)));
+    }
     try {
       final periodResult = await _repository.getPeriodById(periodId);
       final PayrollPeriod period;
@@ -67,7 +74,7 @@ class GeneratePayrollUseCase {
         case Success<PayrollPeriod>(:final value):
           period = value;
       }
-      final guard = _guard.ensureEditable(period);
+      final guard = _periodGuard.ensureEditable(period);
       if (guard is Failure<void>) {
         return Failure<void>(guard.error);
       }
